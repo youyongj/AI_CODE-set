@@ -1,0 +1,160 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(ls *)",
+      "Bash(cat *)",
+      "Bash(head *)",
+      "Bash(tail *)",
+      "Bash(wc *)",
+      "Bash(du *)",
+      "Bash(file *)",
+      "Bash(stat *)",
+      "Bash(find *)",
+      "Bash(which *)",
+      "Bash(type *)",
+      "Bash(dir *)",
+      "Bash(echo *)",
+      "Bash(printenv)",
+      "Bash(pwd)",
+      "Bash(date)",
+      "Bash(uname *)",
+      "Bash(id)",
+      "Bash(whoami)",
+      "Bash(git status *)",
+      "Bash(git diff *)",
+      "Bash(git log *)",
+      "Bash(git show *)",
+      "Bash(git blame *)",
+      "Bash(git stash list)",
+      "Bash(git branch *)",
+      "Bash(git remote *)",
+      "Bash(git config *)",
+      "Bash(git rev-parse *)",
+      "Bash(git merge-base *)",
+      "Bash(git tag *)",
+      "Bash(git for-each-ref *)",
+      "Bash(git add *)",
+      "Bash(git restore *)",
+      "Bash(git stash *)",
+      "Bash(git commit *)",
+      "Bash(git clone *)",
+      "Bash(git checkout *)",
+      "Bash(git switch *)",
+      "Bash(git merge *)",
+      "Bash(git rebase *)",
+      "Bash(git cherry-pick *)",
+      "Bash(npm test *)",
+      "Bash(npm run *)",
+      "Bash(npm ls *)",
+      "Bash(npm list *)",
+      "Bash(npm outdated *)",
+      "Bash(npm view *)",
+      "Bash(npm audit *)",
+      "Bash(npm version *)",
+      "Bash(npm whoami)",
+      "Bash(npx *)",
+      "Bash(npx --yes block-no-verify)",
+      "Bash(node *)",
+      "Bash(tsc *)",
+      "Bash(tsx *)",
+      "Bash(eslint *)",
+      "Bash(prettier *)",
+      "Bash(jest *)",
+      "Bash(vitest *)",
+      "Bash(pytest *)",
+      "Bash(mkdir *)",
+      "Bash(touch *)",
+      "Bash(cp *)",
+      "Bash(mv *)",
+      "Bash(rmdir *)",
+      "Bash(tar *)",
+      "Bash(unzip *)",
+      "Bash(gzip *)",
+      "Bash(chmod *)",
+      "Bash(chown *)",
+      "Bash(python -c *)",
+      "Bash(curl -I *)",
+      "Bash(curl --head *)",
+      "Bash(curl -sS *)",
+      "WebSearch",
+      "WebFetch",
+      "Read",
+      "Glob",
+      "Edit",
+      "Write",
+      "Grep",
+      "TodoWrite",
+      "TaskOutput",
+      "TaskStop",
+      "Agent",
+      "NotebookEdit",
+      "AskUserQuestion",
+      "Skill",
+      "CronCreate",
+      "CronDelete",
+      "CronList",
+      "ScheduleWakeup",
+      "EnterPlanMode",
+      "ExitPlanMode",
+      "EnterWorktree",
+      "ExitWorktree"
+    ],
+    "ask": [
+      "Bash(git push *)",
+      "Bash(git reset *)",
+      "Bash(git clean *)",
+      "Bash(rm *)",
+      "Bash(rm -rf *)",
+      "Bash(sudo *)",
+      "Bash(curl -o *)",
+      "Bash(curl * | *)",
+      "Bash(wget *)",
+      "Bash(npm install *)",
+      "Bash(npm uninstall *)",
+      "Bash(npm publish *)",
+      "Bash(pip *)",
+      "Bash(pip3 *)",
+      "Bash(python -m pip *)"
+    ],
+    "deny": [
+      "Bash(rm -rf / *)",
+      "Bash(rm -rf ~)",
+      "Bash(rm -rf .)",
+      "Bash(diskpart *)",
+      "Bash(format *)",
+      "Bash(reg *)",
+      "Bash(regedit *)",
+      "Bash(bcdedit *)",
+      "Bash(sc *)"
+    ]
+  },
+  "statusLine": {
+    "type": "command",
+    "command": "input=$(cat); model=$(echo \"$input\" | jq -r '.model.display_name // \"?\"'); dir=$(echo \"$input\" | jq -r '.workspace.current_dir // \"\"'); dname=$(basename \"$dir\"); in=$(echo \"$input\" | jq -r '.context_window.total_input_tokens // 0'); out=$(echo \"$input\" | jq -r '.context_window.total_output_tokens // 0'); total=$((in + out)); used=$(echo \"$input\" | jq -r '.context_window.used_percentage // empty'); out_str=\"$model $dname\"; if [ \"$total\" -ge 1000 ]; then out_str=\"$out_str $(( total / 1000 ))k\"; else out_str=\"$out_str $total\"; fi; if [ -n \"$used\" ]; then out_str=\"$out_str ctx:$(printf '%.0f' \"$used\")%%\"; fi; echo \"$out_str\""
+  },
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Write|Edit",
+        "hooks": [
+          {
+            "type": "prompt",
+            "prompt": "检查这次文件修改。如果修改的文件是代码文件(.ts/.js/.py/.go/.rs/.java等)、配置文件(.json/.yaml/.yml/.toml等)或文档文件(.md/.mdx/.rst等)，请在 additionalContext 中提醒 Claude 在结束前完成交付验收(测试/lint/typecheck/功能验证/TODO检查)。如果不是这类文件，返回空 additionalContext。\n\n返回格式: {\"hookSpecificOutput\": {\"hookEventName\": \"PostToolUse\", \"additionalContext\": \"提醒内容或空字符串\"}}\n\n文件路径: $ARGUMENTS",
+            "timeout": 15
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "prompt",
+            "prompt": "你是一个交付验收门禁。审查当前对话，判断 Claude 是否允许结束。\n\n判断规则:\n1. 本轮对话中，Claude 是否通过 Write/Edit 工具修改了代码文件(.ts/.js/.py/.go/.rs/.java等)、配置文件(.json/.yaml/.yml/.toml等)或文档文件(.md/.mdx/.rst等)?\n   - 如果没有修改任何文件 → 允许结束: {\"ok\": true}\n   - 如果修改了文件 → 继续判断第2条\n\n2. Claude 是否已经明确报告了以下至少一项验证结果?\n   - 测试结果 (tests passed/failed, coverage)\n   - Lint 检查结果\n   - Typecheck/类型检查结果\n   - 功能验证/手动测试说明\n   - TODO 列表完成状态检查\n   - 如果已经报告了验证结果 → 允许结束: {\"ok\": true}\n   - 如果没有报告验证结果 → 阻止结束: {\"ok\": false, \"reason\": \"交付验收未通过: 本轮修改了文件但未报告验证结果。请完成以下至少一项: 运行测试、执行 lint、typecheck、功能验证、或检查 TODO 完成状态，并报告结果。\"}\n\n注意: 仅输出 JSON，不要输出其他内容。\n\n会话上下文: $ARGUMENTS",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

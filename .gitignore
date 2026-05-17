@@ -1,0 +1,20 @@
+# DSP - excluded from version control
+DSP/
+
+# OS files
+Thumbs.db
+.DS_Store
+
+# Claude local settings
+.claude/settings.local.json
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo

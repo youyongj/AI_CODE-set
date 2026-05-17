@@ -1,0 +1,34 @@
+@文件，更精确把对应文件加入上下文
+给的任务指令越准确，效果越好 越省token
+
+T指令：
+回车：ctrl+enter
+粘贴：ctrl V
+
+/plugin
+
+/btw                临时对话，不占用上下文
+
+/help
+
+/model            换模型
+         
+/simplify          输入后会派生出3个agent,从代码质量、运行效率和复用性三个角度做一次代码审
+核,然后自动优化修改
+
+/rewind           进入回滾界面
+
+/compact        主动压缩精简上下文
+
+/clear              彻底清空上下文,相当于重开一个会话
+
+/context          详细展示agent当前的上下文信息,诸如:上下文占比,上下文类别等等
+
+/resume          在全新的上下文窗口,选择恢复到之前的对话
+
+/init                 初始化创建项目级Claude.md
+
+/memory         针对Claude的全局、项目记忆,以及auto memory进行操作和管理
+
+/agents            创建、调用、管理子agent
+
